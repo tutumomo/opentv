@@ -55,7 +55,7 @@ export interface LocalVideoGenerationOptions {
   duration?: number;
   resolution?: string;
   aspectRatio?: string;
-  seed?: number; lora?: string; loraStrength?: number; steps?: number;
+  seed?: number; lora?: string; loraStrength?: number; loras?: Array<{ path: string; strength?: number; trigger?: string }>; steps?: number;
   signal?: AbortSignal;
   onProgress?: (status: string) => void | Promise<void>;
 }
@@ -70,7 +70,7 @@ export interface LocalImageGenerationOptions {
   aspectRatio?: string;
   resolution?: string;
   referenceImages?: Array<string | Buffer>;
-  seed?: number; lora?: string; loraStrength?: number; steps?: number;
+  seed?: number; lora?: string; loraStrength?: number; loras?: Array<{ path: string; strength?: number; trigger?: string }>; steps?: number;
   signal?: AbortSignal;
   onProgress?: (status: string) => void | Promise<void>;
 }

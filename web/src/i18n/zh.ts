@@ -786,6 +786,6 @@ export const zh = {
       VIDEO_FAILED: '镜头视频生成失败',
     },
   },
-  telaLora: { lora: 'LoRA 模型', strength: 'LoRA 强度', steps: '采样步数', refresh: '刷新 LoRA 列表', searchPlaceholder: '输入关键词过滤或填写路径…', noMatches: '没有匹配的 LoRA（可保留为自定义路径）', clear: '清除 LoRA' },
+  telaLora: { lora: 'LoRA 模型', strength: 'LoRA 强度', steps: '采样步数', refresh: '刷新 LoRA 列表', searchPlaceholder: '输入关键词过滤或填写路径…', noMatches: '没有匹配的 LoRA（可保留为自定义路径）', clear: '清除 LoRA', add: '添加 LoRA', triggerPlaceholder: '触发词（可选）' },
   voiceCompanion: voiceCompanionZh, openskydive: openskydiveZh, telemetry: zhTelemetry,
 } as const;

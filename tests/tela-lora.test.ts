@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { generateViaTelaImage, generateViaTelaVideo } from '../server/providers/h3-tela.ts';
-import { formatTelaLoraArg, listTelaLoras } from '../server/providers/tela-loras.ts';
+import { appendLoraTriggerWords, formatTelaLoraArg, listTelaLoras } from '../server/providers/tela-loras.ts';
 
 test('formatTelaLoraArg formats lora name and clamped strength', () => {
   assert.equal(formatTelaLoraArg(undefined, 0.8), undefined);
@@ -97,6 +97,25 @@ test('generateViaTelaVideo and generateViaTelaImage forward lora and steps', asy
     assert.equal(payloads[0]?.body.steps, 8);
     assert.equal(payloads[1]?.body.lora, 'style.safetensors:0.75');
     assert.equal(payloads[1]?.body.steps, 12);
+
+    await generateViaTelaVideo({
+      baseUrl,
+      model: 'local/minimax-h3-fl2va',
+      prompt: 'starry night',
+      width: 1280,
+      height: 720,
+      loras: [
+        { path: '/models/loras/accel.safetensors', strength: 1.0, trigger: 'fast_motion' },
+        { path: '/models/loras/cinema.safetensors', strength: 0.65, trigger: 'cinematic_lighting' },
+      ],
+      steps: 6,
+      resolveMedia: async () => ({ buffer: Buffer.alloc(0), filename: 'unused', mimeType: 'image/png' }),
+    });
+
+    assert.equal(payloads.length, 3);
+    assert.deepEqual(payloads[2]?.body.loras, ['/models/loras/accel.safetensors:1', '/models/loras/cinema.safetensors:0.65']);
+    assert.equal(payloads[2]?.body.prompt, 'starry night, fast_motion, cinematic_lighting');
+    assert.equal(appendLoraTriggerWords('a girl, anime_style', [{ path: 'x', trigger: 'anime_style' }]), 'a girl, anime_style');
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }

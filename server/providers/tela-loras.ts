@@ -90,3 +90,42 @@ export function formatTelaLoraArg(lora?: string, strength?: number): string | un
   const clamped = Math.max(0, Math.min(2, Math.round(strength * 100) / 100));
   return `${trimmed}:${clamped}`;
 }
+
+export interface TelaLoraSpec {
+  path: string;
+  strength?: number;
+  trigger?: string;
+}
+
+export function formatTelaLoraArgs(opts: {
+  lora?: string;
+  loraStrength?: number;
+  loras?: TelaLoraSpec[];
+}): string[] {
+  const list: string[] = [];
+  if (Array.isArray(opts.loras) && opts.loras.length > 0) {
+    for (const item of opts.loras) {
+      const formatted = formatTelaLoraArg(item?.path, item?.strength);
+      if (formatted) list.push(formatted);
+    }
+    return list;
+  }
+  const single = formatTelaLoraArg(opts.lora, opts.loraStrength);
+  if (single) list.push(single);
+  return list;
+}
+
+export function appendLoraTriggerWords(prompt: string, loras?: TelaLoraSpec[]): string {
+  if (!Array.isArray(loras) || !loras.length) return prompt;
+  const lower = prompt.toLowerCase();
+  const additions: string[] = [];
+  for (const item of loras) {
+    const trigger = item?.trigger?.trim();
+    if (!trigger) continue;
+    if (!lower.includes(trigger.toLowerCase()) && !additions.some((a) => a.toLowerCase() === trigger.toLowerCase())) {
+      additions.push(trigger);
+    }
+  }
+  if (!additions.length) return prompt;
+  return prompt.trim() ? `${prompt.trim()}, ${additions.join(', ')}` : additions.join(', ');
+}

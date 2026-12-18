@@ -1,7 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import type { ProviderConfig, ProviderTestResult } from '../../shared/types.ts';
 import { buildProviderConnectionFailure, extractSafeEndpointTarget } from '../../shared/provider-errors.ts';
-import { formatTelaLoraArg } from './tela-loras.ts';
+import { appendLoraTriggerWords, formatTelaLoraArgs, type TelaLoraSpec } from './tela-loras.ts';
 
 export const DEFAULT_TELA_URL = 'http://127.0.0.1:8765';
 
@@ -31,6 +31,7 @@ export interface TelaVideoGenerationOptions {
   seed?: number;
   lora?: string;
   loraStrength?: number;
+  loras?: TelaLoraSpec[];
   steps?: number;
   signal?: AbortSignal;
   onProgress?: (status: string) => void | Promise<void>;
@@ -52,6 +53,7 @@ export interface TelaImageGenerationOptions {
   seed?: number;
   lora?: string;
   loraStrength?: number;
+  loras?: TelaLoraSpec[];
   steps?: number;
   signal?: AbortSignal;
   onProgress?: (status: string) => void | Promise<void>;
@@ -311,15 +313,16 @@ export async function generateViaTelaVideo(
   const duration = opts.duration ?? 5;
   const frames = Math.min(362, Math.max(5, Math.round(duration * 24)));
 
-  const loraArg = formatTelaLoraArg(opts.lora, opts.loraStrength);
+  const loraArgs = formatTelaLoraArgs({ lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras });
+  const effectivePrompt = appendLoraTriggerWords(opts.prompt, opts.loras);
   const payload: Record<string, unknown> = {
-    prompt: opts.prompt,
+    prompt: effectivePrompt,
     size: `${opts.width}x${opts.height}`,
     seconds: String(duration),
     frames,
     ...(resolvedModel ? { model: resolvedModel } : {}),
     ...(opts.seed !== undefined ? { seed: opts.seed } : {}),
-    ...(loraArg ? { lora: loraArg } : {}),
+    ...(loraArgs.length === 1 ? { lora: loraArgs[0] } : loraArgs.length > 1 ? { loras: loraArgs } : {}),
     ...(opts.steps !== undefined && opts.steps > 0 ? { steps: Math.round(opts.steps) } : {}),
   };
 
@@ -486,14 +489,15 @@ export async function generateViaTelaImage(
 
   const hasRefs = Boolean(opts.referenceImages?.length);
   const endpoint = hasRefs ? `${v1Url}/images/edits` : `${v1Url}/images/generations`;
-  const loraArg = formatTelaLoraArg(opts.lora, opts.loraStrength);
+  const loraArgs = formatTelaLoraArgs({ lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras });
+  const effectivePrompt = appendLoraTriggerWords(opts.prompt, opts.loras);
   const payload: Record<string, unknown> = {
-    prompt: opts.prompt,
+    prompt: effectivePrompt,
     size: `${opts.width}x${opts.height}`,
     response_format: 'b64_json',
     ...(resolvedModel ? { model: resolvedModel } : {}),
     ...(opts.seed !== undefined ? { seed: opts.seed } : {}),
-    ...(loraArg ? { lora: loraArg } : {}),
+    ...(loraArgs.length === 1 ? { lora: loraArgs[0] } : loraArgs.length > 1 ? { loras: loraArgs } : {}),
     ...(opts.steps !== undefined && opts.steps > 0 ? { steps: Math.round(opts.steps) } : {}),
   };
 
