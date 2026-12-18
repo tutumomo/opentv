@@ -60,6 +60,7 @@ export async function listTelaLoras(customDirs: string[] = []): Promise<TelaLora
   const roots: Array<{ dir: string; source: TelaLoraEntry['source'] }> = [
     { dir: path.join(home, '.tela', 'models', 'loras'), source: 'tela' },
     { dir: path.join(home, 'ComfyUI', 'models', 'loras'), source: 'comfyui' },
+    { dir: '/mnt/gdrive/Models/Lora', source: 'custom' },
     ...customDirs.map((dir) => ({ dir, source: 'custom' as const })),
   ];
 
