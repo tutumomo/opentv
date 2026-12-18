@@ -109,14 +109,8 @@ import { matchMedia, mediaRequest, missingMediaModel, type MediaRequest } from '
 import { DEFAULT_FAL_QUEUE_URL, falCatalogUrl, generateFalMedia, listFalModels } from './fal.ts';
 import { LOCAL_CODING_AGENT_PROVIDER_ID, parseLocalCodingAgentId } from '../../shared/local-agent-models.ts';
 import { generateLocalAgentText } from './local-agent-text.ts';
-import {
-  DEFAULT_LOCAL_H3_URL,
-  detectLocalVideoEngine,
-  generateLocalImage,
-  generateLocalVideo,
-  listLocalVideoModels,
-  testLocalVideoConnection,
-} from './local-video.ts';
+import { DEFAULT_LOCAL_H3_URL, detectLocalVideoEngine, generateLocalImage, generateLocalVideo, listLocalVideoModels, testLocalVideoConnection } from './local-video.ts';
+import { DEFAULT_LOCAL_AUDIO_URL, generateLocalAudio, listLocalAudioModels, testLocalAudioProvider, type LocalAudioMode } from './local-audio.ts';
 import {
   clearOpenDesignCaches, withWorkflowAccount, hasWorkflowAccount,
   generateOpenDesignAudio, generateOpenDesignImage, generateOpenDesignText, generateOpenDesignVideo,
@@ -336,7 +330,7 @@ export function providerNeedsApiKey(provider: ProviderConfig): boolean {
 
 export function isByokProviderReady(provider: ProviderConfig): boolean {
   if (!provider.enabled || provider.kind === 'opendesign-account') return false;
-  if (provider.kind === 'local-video') return Boolean(provider.baseUrl?.trim());
+  if (provider.kind === 'local-video' || provider.kind === 'local-audio') return Boolean(provider.baseUrl?.trim());
   if (provider.kind === 'openai-compatible') {
     return Boolean(provider.baseUrl?.trim()) && !providerNeedsApiKey(provider);
   }
@@ -746,10 +740,11 @@ const MODEL_CATALOG_CACHE_TTL_MS = 30_000;
 // Known incompatibilities are preflight failures. Marking a request as dispatched
 // before these checks would leave the node waiting for a job that never existed.
 function checkProviderSupport(provider: ProviderConfig, modality: ModelModality, modelId = '') {
-  const unsupported = provider.kind === 'local-video'
-    ? modality === 'audio' || modality === 'text' || (modality === 'image' && detectLocalVideoEngine(provider) === 'h3c')
-    : provider.kind === 'openai-compatible' && modality === 'video'
-      && !isArkVideoModel(provider.id, provider.baseUrl ?? '', modelId);
+  const unsupported = provider.kind === 'local-audio' ? modality !== 'audio'
+    : provider.kind === 'local-video'
+      ? modality === 'audio' || modality === 'text' || (modality === 'image' && detectLocalVideoEngine(provider) === 'h3c')
+      : provider.kind === 'openai-compatible' && modality === 'video'
+        && !isArkVideoModel(provider.id, provider.baseUrl ?? '', modelId);
   if (unsupported) {
     throw new MissingProviderCredentialsError(`Provider "${provider.id}" does not support ${modality} generation.`);
   }
@@ -889,8 +884,7 @@ export class ProviderService {
 
   async listProviderDiagnostics() {
     return (await this.loadInternalProviders()).map(({ kind, enabled, apiKey, baseUrl }) => ({
-      kind: ['opendesign-account', 'atlascloud', 'openai-compatible', 'fal', 'wavespeed', 'local-video'].includes(kind)
-        ? kind : 'unknown',
+      kind: ['opendesign-account', 'atlascloud', 'openai-compatible', 'fal', 'wavespeed', 'local-video', 'local-audio'].includes(kind) ? kind : 'unknown',
       enabled: enabled === true,
       hasApiKey: isConfigured(apiKey),
       hasBaseUrl: isConfigured(baseUrl),
@@ -1115,11 +1109,9 @@ export class ProviderService {
               ? 'fal'
               : id === 'wavespeed'
                 ? 'wavespeed'
-                : id === 'local-minimax-h3' || id.startsWith('local-')
-                  ? 'local-video'
-                  : 'openai-compatible');
-
-      const nextBaseUrl = (input.baseUrl ?? prev?.baseUrl)?.trim() || undefined;
+                : id === 'local-audio' || id === 'audiocpp' ? 'local-audio'
+                  : id === 'local-minimax-h3' || id.startsWith('local-') ? 'local-video' : 'openai-compatible');
+      const nextBaseUrl = (input.baseUrl ?? prev?.baseUrl)?.trim() || (kind === 'local-audio' ? DEFAULT_LOCAL_AUDIO_URL : undefined);
       if ((prev?.apiKey?.trim() || hasEncryptedKey(stored)) && prev && input.apiKey === undefined &&
         (kind !== prev.kind || nextBaseUrl !== (prev.baseUrl?.trim() || undefined))) {
         throw new MissingProviderCredentialsError(
@@ -1313,6 +1305,7 @@ export class ProviderService {
       if (rawKey && (/[\x00-\x1f\x7f]/.test(rawKey) || /[^\x00-\xff]/.test(rawKey))) {
         return { ok: false, message: 'Invalid API key.' };
       }
+      if (provider.kind === 'local-audio') return testLocalAudioProvider(provider, input.baseUrl, started);
       if (provider.kind === 'local-video') {
         const draftBaseUrl = input.baseUrl?.trim();
         const testBaseUrl = draftBaseUrl || provider.baseUrl;
@@ -1587,6 +1580,7 @@ export class ProviderService {
           const models = await list({ apiKey: p.apiKey, baseUrl: p.baseUrl, forceRefresh: opts.refresh });
           return models.map(model => ({ ...model, providerId: p.id }));
         }
+        if (p.kind === 'local-audio') return opts.modality && opts.modality !== 'audio' ? [] : listLocalAudioModels(p, opts.signal);
         if (p.kind === 'local-video') {
           if (opts.modality === 'text' || opts.modality === 'audio') return [];
           return listLocalVideoModels(p);
@@ -3291,6 +3285,19 @@ export class ProviderService {
       };
     }
 
+    if (provider.kind === 'local-audio') {
+      const mode = (canonicalizeAudioRequest(req.mode, req.audioTrackKind) ?? model.supportedModes?.[0]) as LocalAudioMode | undefined;
+      if (!req.prompt.trim()) throw new Error('Audio prompt or dialogue text is empty.');
+      const voice = mode === 'text-to-speech' ? (() => {
+        const s = speechVoiceState(model, { voiceId: req.voice });
+        if (s.blocked) throw new ModelUnavailableError(model.id, `Invalid TTS voice for ${model.id}.`);
+        return s.voice;
+      })() : undefined;
+      await req.beforeDispatch?.();
+      const res = await generateLocalAudio({ baseUrl: provider.baseUrl, model: model.id, prompt: req.prompt, mode, voice, duration: req.duration, extraParams: req.extraParams, onProgress: req.onProgress, signal: req.signal });
+      const outputs = await saveOutputIfRequested(res.outputs, req.saveToPath);
+      return { modelId: model.id, ...(voice ? { voiceId: voice } : {}), providerId: provider.id, predictionId: res.predictionId, estimatedCostUsd: 0, outputs };
+    }
     if (provider.kind === 'openai-compatible') {
       if (!provider.baseUrl) throw new Error(`Provider "${provider.id}" is missing baseUrl.`);
       const mode = canonicalizeAudioRequest(req.mode, req.audioTrackKind);
@@ -3299,22 +3306,9 @@ export class ProviderService {
       if (blocked) throw new ModelUnavailableError(model.id, `Invalid TTS voice for ${model.id}. 请选择该模型支持的音色。`);
       if (!req.prompt.trim()) throw new Error('Speech text is empty. 请先填写台词。');
       await req.beforeDispatch?.();
-      const speech = await generateCompatibleSpeech({
-        baseUrl: provider.baseUrl,
-        apiKey: provider.apiKey,
-        model,
-        input: req.prompt,
-        voice,
-        signal: req.signal,
-      });
+      const speech = await generateCompatibleSpeech({ baseUrl: provider.baseUrl, apiKey: provider.apiKey, model, input: req.prompt, voice, signal: req.signal });
       const outputs = await saveOutputIfRequested([speech], req.saveToPath);
-      return {
-        modelId: model.id,
-        voiceId: voice,
-        providerId: provider.id,
-        estimatedCostUsd: 0,
-        outputs,
-      };
+      return { modelId: model.id, voiceId: voice, providerId: provider.id, estimatedCostUsd: 0, outputs };
     }
 
     if (provider.kind === 'fal') {
@@ -3797,7 +3791,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
       providerId?: string;
       prompt?: string;
       text?: string;
-      voiceId?: string;
+      voiceId?: string; voiceStyle?: string; seed?: number;
       mode?: string;
       audioTrackKind?: 'voiceover' | 'bgm' | 'sfx';
       durationSec?: number;
@@ -3811,7 +3805,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
         model: input.model,
         providerId: input.providerId,
         prompt: promptText,
-        voice: input.voiceId,
+        voice: input.voiceId, extraParams: (input.voiceStyle || input.seed !== undefined) ? { ...(input.voiceStyle ? { instruct: input.voiceStyle } : {}), ...(input.seed !== undefined ? { seed: input.seed } : {}) } : undefined,
         mode: input.mode,
         audioTrackKind: input.audioTrackKind,
         duration: input.durationSec,

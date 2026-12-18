@@ -35,7 +35,7 @@ function compatHeaders(apiKey?: string, extra: Record<string, string> = {}): Rec
   return headers;
 }
 
-async function compatibleFetch(url: string | URL, init: RequestInit): Promise<Response> {
+export async function compatibleFetch(url: string | URL, init: RequestInit): Promise<Response> {
   if (!proxyOptions) return fetch(url, init);
   if (!dispatcher) initializeCompatibleProxy((await import('undici')).default);
   const options = dispatcher ? { ...init, dispatcher } : init;

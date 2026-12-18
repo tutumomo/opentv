@@ -44,7 +44,7 @@ export function isLocalOnlyNode(node: CanvasNode): boolean {
 function isRemoteByokReady(provider: ProviderConfig): boolean {
   if (!provider.enabled) return false;
   if (provider.kind === 'opendesign-account') return false;
-  if (provider.kind === 'local-video' || provider.kind === 'local-agent') return false;
+  if (provider.kind === 'local-video' || provider.kind === 'local-audio' || provider.kind === 'local-agent') return false;
   if (provider.kind === 'openai-compatible' && !requiresCompatibleKey(provider.id, provider.baseUrl)) {
     return Boolean(provider.baseUrl?.trim());
   }
@@ -162,6 +162,25 @@ function isCoveredByLocalVideoProvider(
   });
 }
 
+function isCoveredByLocalAudioProvider(
+  node: CanvasNode,
+  providers: readonly ProviderConfig[],
+  models?: readonly ModelDescriptor[],
+): boolean {
+  if (node.type !== 'audio') return false;
+  const modelId = node.data.model?.trim().toLowerCase();
+  const providerId = node.data.providerId?.trim().toLowerCase();
+  return providers.some((provider) => {
+    if (!provider.enabled || provider.kind !== 'local-audio') return false;
+    if (providerId === provider.id.toLowerCase()) return true;
+    if (!modelId) return false;
+    return Boolean(
+      models?.some((model) => model.providerId === provider.id && model.id.toLowerCase() === modelId) ||
+      provider.customModels?.some((model) => model.id.toLowerCase() === modelId),
+    );
+  });
+}
+
 export function needsProviderSetupForNode(
   node: CanvasNode | undefined,
   accountStatus: AccountStatus | null | undefined,
@@ -174,6 +193,7 @@ export function needsProviderSetupForNode(
   if (providers.length === 0 || !accountStatus) return false;
   if (isCoveredByRemoteProviderForNode(node, accountStatus, providers, models)) return false;
   if (isCoveredByLocalVideoProvider(node, providers)) return false;
+  if (isCoveredByLocalAudioProvider(node, providers, models)) return false;
   return true;
 }
 

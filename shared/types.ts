@@ -588,7 +588,7 @@ export type ProviderKind =
   | 'openai-compatible'
   | 'fal'
   | 'wavespeed'
-  | 'local-video'
+  | 'local-video' | 'local-audio'
   | 'local-agent';
 
 export interface ProviderConfig {

@@ -1036,7 +1036,7 @@ function hasCredentialedNonAtlasProvider(
     if (!p.enabled) return false;
     const matchesProvider = p.id ? p.id === model.providerId : p.kind === model.providerKind;
     if (!matchesProvider) return false;
-    if (p.kind === 'local-video') return true;
+    if (p.kind === 'local-video' || p.kind === 'local-audio') return true;
     if (p.kind === 'fal' || p.kind === 'wavespeed') {
       return Boolean(p.hasApiKey || p.apiKey?.trim());
     }

@@ -537,8 +537,8 @@ export function resolveTrackingBillingRoute(
   if (pid === 'opendesign-account' || pid === 'opendesign' || kind === 'opendesign-account') {
     return 'platform';
   }
-  const local = ['local-agent', 'local-minimax-h3', 'local-h3', 'comfyui', 'sculta'];
-  if (kind === 'local-video' || local.includes(pid)) return 'local';
+  const local = ['local-agent', 'local-minimax-h3', 'local-h3', 'local-audio', 'audiocpp', 'comfyui', 'sculta'];
+  if (kind === 'local-video' || kind === 'local-audio' || local.includes(pid)) return 'local';
   return 'byok';
 }
 
@@ -551,7 +551,7 @@ export function normalizeTrackingProvider(
   if (!pid && !kind) return undefined;
   if (pid && KNOWN_PROVIDER_IDS.has(pid)) return pid;
   if (kind === 'opendesign-account') return 'opendesign-account';
-  if (kind === 'local-video') return 'local-minimax-h3';
+  if (kind === 'local-video') return 'local-minimax-h3'; else if (kind === 'local-audio') return 'local-audio';
   if (kind === 'openai-compatible') return 'openai-compatible';
   if (kind && KNOWN_PROVIDER_IDS.has(kind)) return kind;
   return 'custom_byok';

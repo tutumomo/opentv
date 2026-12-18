@@ -265,7 +265,7 @@ function hasConfiguredCompatibleTextProvider(providers: readonly ProviderConfig[
 
 function isByokProviderConfigured(provider: ProviderConfig | undefined): boolean {
   if (!provider || !provider.enabled || provider.kind === 'opendesign-account') return false;
-  if (provider.kind === 'local-video') return true;
+  if (provider.kind === 'local-video' || provider.kind === 'local-audio') return true;
   if (provider.kind === 'openai-compatible') {
     if (!provider.baseUrl?.trim()) return false;
     if (requiresCompatibleKey(provider.id, provider.baseUrl) && !provider.hasApiKey && !provider.apiKey?.trim()) {
@@ -348,7 +348,7 @@ function resolveExplicitByokTarget(params: {
 
   if (rawProviderId) {
     const provider = providers.find((p) => p.id === rawProviderId);
-    if (provider?.kind === 'opendesign-account' || provider?.kind === 'local-video') {
+    if (provider?.kind === 'opendesign-account' || provider?.kind === 'local-video' || provider?.kind === 'local-audio') {
       return undefined;
     }
     if (provider?.kind === 'atlascloud' || rawProviderId === 'atlascloud') {
@@ -834,7 +834,7 @@ export function evaluateNodeModelAvailability(
   const isCredentialGatedByokModel = Boolean(
     currentModel &&
       currentModel.providerKind !== 'opendesign-account' &&
-      currentModel.providerKind !== 'local-video' &&
+      currentModel.providerKind !== 'local-video' && currentModel.providerKind !== 'local-audio' &&
       (['atlascloud', 'fal', 'wavespeed'].includes(currentModel.providerKind) ||
         (currentModel.providerKind === 'openai-compatible' &&
           (!currentModelDisabledReason || /API key/i.test(currentModelDisabledReason)) &&
@@ -859,7 +859,7 @@ export function evaluateNodeModelAvailability(
     (() => {
       const fallbackProviderId = currentModel?.providerId || 'atlascloud';
       const fallbackProvider = providers.find((p) => p.id === fallbackProviderId);
-      if (!fallbackProvider || fallbackProvider.kind === 'local-video' || fallbackProvider.kind === 'opendesign-account') {
+      if (!fallbackProvider || fallbackProvider.kind === 'local-video' || fallbackProvider.kind === 'local-audio' || fallbackProvider.kind === 'opendesign-account') {
         return undefined;
       }
       if (fallbackProvider.kind === 'atlascloud') {

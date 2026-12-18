@@ -220,7 +220,7 @@ export interface ProviderGatewayLike extends AudioModelSource {
     providerId?: string;
     prompt?: string;
     text?: string;
-    voiceId?: string;
+    voiceId?: string; voiceStyle?: string; seed?: number;
     mode?: string;
     audioTrackKind?: 'voiceover' | 'bgm' | 'sfx';
     durationSec?: number;
@@ -229,7 +229,7 @@ export interface ProviderGatewayLike extends AudioModelSource {
   }): Promise<{
     outputs: GeneratedMediaOutput[];
     model: string;
-    voiceId?: string;
+    voiceId?: string; voiceStyle?: string; seed?: number;
     providerId?: string;
     costUsd?: number;
   }>;
@@ -266,7 +266,7 @@ export interface RunNodeOptions extends ExecutionOptions {
     durationSec?: number;
     generateAudio?: boolean;
     mode?: string;
-    voiceId?: string;
+    voiceId?: string; voiceStyle?: string; seed?: number;
     speakerVoice?: string;
     audioTrackKind?: 'voiceover' | 'bgm' | 'sfx';
   };
@@ -3042,7 +3042,7 @@ export class WorkflowExecutor {
           ...mediaRoute,
           text: textOrPrompt,
           prompt: textOrPrompt,
-          voiceId: effectiveVoiceId,
+          voiceId: effectiveVoiceId, voiceStyle: typeof effectiveNode.data.voiceStyle === 'string' ? effectiveNode.data.voiceStyle : undefined, seed: typeof effectiveNode.data.seed === 'number' ? effectiveNode.data.seed : undefined,
           mode: effectiveNode.data.mode || audioMode,
           audioTrackKind: effectiveNode.data.audioTrackKind,
           durationSec: effectiveNode.data.durationSec,

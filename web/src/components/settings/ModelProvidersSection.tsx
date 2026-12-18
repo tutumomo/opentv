@@ -109,7 +109,7 @@ export function ModelProvidersSection() {
 
   const isConfigured = (p: ProviderConfig): boolean => {
     if (p.kind === 'opendesign-account') return Boolean(accountStatus?.signedIn);
-    if (p.kind === 'local-video') return Boolean(p.enabled && p.baseUrl);
+    if (p.kind === 'local-video' || p.kind === 'local-audio') return Boolean(p.enabled && p.baseUrl);
     return Boolean(p.hasApiKey && p.enabled);
   };
 
@@ -433,7 +433,7 @@ export function ModelProvidersSection() {
     if (activeProvider.credentialError || activeProviderWarnings.length || (result && !result.ok)) return null;
     if (!activeProvider.enabled) return isZh ? '此供应商已关闭，启用后可同步模型。' : 'Enable this provider to sync models.';
     if (modelsStatus === 'error') return isZh ? '无法加载模型，请点击「同步模型」重试。' : 'Could not load models. Select Sync models to retry.';
-    if (activeProvider.kind === 'local-video') return isZh ? '请检查本地服务是否已启动，再同步模型。' : 'Start the local service, then sync models.';
+    if (activeProvider.kind === 'local-video' || activeProvider.kind === 'local-audio') return isZh ? '请检查本地服务是否已启动，再同步模型。' : 'Start the local service, then sync models.';
     if (activeProvider.kind !== 'opendesign-account' && !activeProvider.hasApiKey && !getDraft(activeProvider).apiKey?.trim()) {
       return isZh ? '暂无模型。若服务需要 API Key，请填写后同步模型。' : 'No models yet. Enter an API key if required, then sync models.';
     }
@@ -576,7 +576,7 @@ export function ModelProvidersSection() {
                         onValueChange={(val) => setNewKind(val as ProviderKind)}
                         options={[
                           { value: 'openai-compatible', label: 'OpenAI-Compatible', icon: <ProviderAvatar providerId="openai" size="xs" /> },
-                          { value: 'local-video', label: 'Local Video (MiniMax H3 / h3.c / ComfyUI)', icon: <ProviderAvatar providerId="minimax" size="xs" /> },
+                          { value: 'local-video', label: 'Local Video (MiniMax H3 / h3.c / ComfyUI)', icon: <ProviderAvatar providerId="minimax" size="xs" /> }, { value: 'local-audio', label: 'Local Audio (audio.cpp)', icon: <ProviderAvatar providerId="openai" size="xs" /> },
                           { value: 'atlascloud', label: 'AtlasCloud', icon: <ProviderAvatar providerId="atlascloud" size="xs" /> },
                           { value: 'fal', label: 'fal.ai', icon: <ProviderAvatar providerId="fal" size="xs" /> },
                           { value: 'wavespeed', label: 'WaveSpeedAI', icon: <ProviderAvatar providerId="wavespeed" size="xs" /> },

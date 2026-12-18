@@ -332,6 +332,7 @@ export function ModelManagerPanel() {
                   options={[
                     { value: 'openai-compatible', label: 'OpenAI-Compatible' },
                     { value: 'local-video', label: 'Local Video (MiniMax H3 / h3.c / ComfyUI)' },
+                    { value: 'local-audio', label: 'Local Audio (audio.cpp)' },
                     { value: 'atlascloud', label: 'AtlasCloud' },
                     { value: 'fal', label: 'Fal.ai' },
                     { value: 'wavespeed', label: 'WaveSpeed' },

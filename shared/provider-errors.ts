@@ -54,7 +54,7 @@ export function extractSafeEndpointTarget(baseUrl?: string): string | undefined 
 }
 
 export function isLocalProviderEndpoint(kind?: ProviderKind, baseUrl?: string): boolean {
-  if (kind === 'local-video') return true;
+  if (kind === 'local-video' || kind === 'local-audio') return true;
   const trimmed = baseUrl?.trim();
   if (!trimmed) return false;
   try {
@@ -207,7 +207,7 @@ export interface FormatProviderConnectionErrorOptions {
 export function formatProviderConnectionError(opts: FormatProviderConnectionErrorOptions): string {
   const { code, locale, providerKind, target } = opts;
   const isLocalVideo = providerKind === 'local-video';
-  const local = Boolean(opts.isLocal || isLocalVideo);
+  const local = Boolean(opts.isLocal || isLocalVideo || providerKind === 'local-audio');
 
   if (locale === 'zh-CN') {
     const suffix = target ? `（${target}）` : '';
