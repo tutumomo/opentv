@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { generateViaTelaImage, generateViaTelaVideo } from '../server/providers/h3-tela.ts';
+import { alignTelaDimensions, generateViaTelaImage, generateViaTelaVideo } from '../server/providers/h3-tela.ts';
 import { buildTelaRenderArgs } from '../server/providers/tela-cli.ts';
 import { appendLoraTriggerWords, formatTelaLoraArg, listTelaLoras } from '../server/providers/tela-loras.ts';
 
@@ -33,6 +33,12 @@ test('listTelaLoras scans custom LoRA directories recursively', async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('alignTelaDimensions rounds width and height to multiples of 32', () => {
+  assert.deepEqual(alignTelaDimensions(848, 480), { width: 864, height: 480 });
+  assert.deepEqual(alignTelaDimensions(1280, 720), { width: 1280, height: 736 });
+  assert.deepEqual(alignTelaDimensions(1920, 1088), { width: 1920, height: 1088 });
 });
 
 test('buildTelaRenderArgs builds CLI args with stacked LoRAs, triggers, and steps', () => {

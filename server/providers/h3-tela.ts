@@ -303,9 +303,15 @@ async function toDataUri(
   return `data:${resolved.mimeType};base64,${resolved.buffer.toString('base64')}`;
 }
 
+export function alignTelaDimensions(width: number, height: number): { width: number; height: number } {
+  const align32 = (n: number) => Math.max(256, Math.round(n / 32) * 32);
+  return { width: align32(width), height: align32(height) };
+}
+
 export async function generateViaTelaVideo(
   opts: TelaVideoGenerationOptions,
 ): Promise<TelaGenerationResult> {
+  const { width, height } = alignTelaDimensions(opts.width, opts.height);
   const { rootUrl, v1Url } = normalizeTelaEndpoints(opts.baseUrl);
   const videosUrl = `${v1Url}/videos`;
 
@@ -318,7 +324,7 @@ export async function generateViaTelaVideo(
   if (loraArgs.length > 0) {
     return {
       outputs: await renderViaTelaCli({
-        modality: 'video', model: opts.model, availableModels, prompt: opts.prompt, width: opts.width, height: opts.height, frames,
+        modality: 'video', model: opts.model, availableModels, prompt: opts.prompt, width, height, frames,
         seed: opts.seed, steps: opts.steps, lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras,
         image: opts.image, lastImage: opts.lastImage, referenceImages: opts.referenceImages,
         signal: opts.signal, onProgress: opts.onProgress, resolveMedia: opts.resolveMedia,
@@ -328,7 +334,7 @@ export async function generateViaTelaVideo(
   const effectivePrompt = appendLoraTriggerWords(opts.prompt, opts.loras);
   const payload: Record<string, unknown> = {
     prompt: effectivePrompt,
-    size: `${opts.width}x${opts.height}`,
+    size: `${width}x${height}`,
     seconds: String(duration),
     frames,
     ...(resolvedModel ? { model: resolvedModel } : {}),
@@ -494,6 +500,7 @@ export async function generateViaTelaVideo(
 export async function generateViaTelaImage(
   opts: TelaImageGenerationOptions,
 ): Promise<TelaGenerationResult> {
+  const { width, height } = alignTelaDimensions(opts.width, opts.height);
   const { rootUrl, v1Url } = normalizeTelaEndpoints(opts.baseUrl);
   const availableModels = await fetchTelaModelIds(v1Url, opts.apiKey, opts.signal);
   const resolvedModel = pickTelaCheckpointId(availableModels, opts.model, 'image');
@@ -504,7 +511,7 @@ export async function generateViaTelaImage(
   if (loraArgs.length > 0) {
     return {
       outputs: await renderViaTelaCli({
-        modality: 'image', model: opts.model, availableModels, prompt: opts.prompt, width: opts.width, height: opts.height,
+        modality: 'image', model: opts.model, availableModels, prompt: opts.prompt, width, height,
         seed: opts.seed, steps: opts.steps, lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras,
         referenceImages: opts.referenceImages, signal: opts.signal, onProgress: opts.onProgress, resolveMedia: opts.resolveMedia,
       }),
@@ -513,7 +520,7 @@ export async function generateViaTelaImage(
   const effectivePrompt = appendLoraTriggerWords(opts.prompt, opts.loras);
   const payload: Record<string, unknown> = {
     prompt: effectivePrompt,
-    size: `${opts.width}x${opts.height}`,
+    size: `${width}x${height}`,
     response_format: 'b64_json',
     ...(resolvedModel ? { model: resolvedModel } : {}),
     ...(opts.seed !== undefined ? { seed: opts.seed } : {}),
