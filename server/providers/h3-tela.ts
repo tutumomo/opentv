@@ -2,6 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { ProviderConfig, ProviderTestResult } from '../../shared/types.ts';
 import { buildProviderConnectionFailure, extractSafeEndpointTarget } from '../../shared/provider-errors.ts';
 import { appendLoraTriggerWords, formatTelaLoraArgs, type TelaLoraSpec } from './tela-loras.ts';
+import { convertTraditionalToSimplified } from './cjk-t2s.ts';
 import { renderViaTelaCli } from './tela-cli.ts';
 
 export const DEFAULT_TELA_URL = 'http://127.0.0.1:8765';
@@ -320,18 +321,19 @@ export async function generateViaTelaVideo(
   const duration = opts.duration ?? 5;
   const frames = Math.min(362, Math.max(5, Math.round(duration * 24)));
 
+  const promptWithTriggers = appendLoraTriggerWords(opts.prompt, opts.loras);
+  const effectivePrompt = await convertTraditionalToSimplified(promptWithTriggers);
   const loraArgs = formatTelaLoraArgs({ lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras });
   if (loraArgs.length > 0) {
     return {
       outputs: await renderViaTelaCli({
-        modality: 'video', model: opts.model, availableModels, prompt: opts.prompt, width, height, frames,
+        modality: 'video', model: opts.model, availableModels, prompt: effectivePrompt, width, height, frames,
         seed: opts.seed, steps: opts.steps, lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras,
         image: opts.image, lastImage: opts.lastImage, referenceImages: opts.referenceImages,
         signal: opts.signal, onProgress: opts.onProgress, resolveMedia: opts.resolveMedia,
       }),
     };
   }
-  const effectivePrompt = appendLoraTriggerWords(opts.prompt, opts.loras);
   const payload: Record<string, unknown> = {
     prompt: effectivePrompt,
     size: `${width}x${height}`,

@@ -110,7 +110,7 @@ test('generateViaTelaVideo and generateViaTelaImage forward steps over HTTP when
     await generateViaTelaVideo({
       baseUrl,
       model: 'local/minimax-h3-fl2va',
-      prompt: 'starry night',
+      prompt: 'starry night 說出：孤獨劃過夜空，終於迎來星夜',
       width: 1280,
       height: 720,
       steps: 8,
@@ -128,6 +128,7 @@ test('generateViaTelaVideo and generateViaTelaImage forward steps over HTTP when
     });
 
     assert.equal(payloads.length, 2);
+    assert.equal(payloads[0]?.body.prompt, 'starry night 说出：孤独划过夜空，终于迎来星夜');
     assert.equal(payloads[0]?.body.steps, 8);
     assert.equal(payloads[0]?.body.lora, undefined);
     assert.equal(payloads[1]?.body.steps, 12);
