@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { generateViaTelaImage, generateViaTelaVideo } from '../server/providers/h3-tela.ts';
+import { buildTelaRenderArgs } from '../server/providers/tela-cli.ts';
 import { appendLoraTriggerWords, formatTelaLoraArg, listTelaLoras } from '../server/providers/tela-loras.ts';
 
 test('formatTelaLoraArg formats lora name and clamped strength', () => {
@@ -34,7 +35,37 @@ test('listTelaLoras scans custom LoRA directories recursively', async () => {
   }
 });
 
-test('generateViaTelaVideo and generateViaTelaImage forward lora and steps', async () => {
+test('buildTelaRenderArgs builds CLI args with stacked LoRAs, triggers, and steps', () => {
+  const args = buildTelaRenderArgs({
+    modality: 'video',
+    prompt: 'starry night',
+    width: 1280,
+    height: 720,
+    frames: 120,
+    seed: 42,
+    steps: 6,
+    loras: [
+      { path: '/mnt/gdrive/Models/Lora/MiniMax H3/dmad.safetensors', strength: 1.0, trigger: 'fast_motion' },
+      { path: '/mnt/gdrive/Models/Lora/MiniMax H3/cinema.safetensors', strength: 0.7 },
+    ],
+    outputPath: '/tmp/out.mp4',
+  });
+  assert.equal(appendLoraTriggerWords('a girl, anime_style', [{ path: 'x', trigger: 'anime_style' }]), 'a girl, anime_style');
+  assert.deepEqual(args, [
+    'render',
+    '--prompt', 'starry night, fast_motion',
+    '--width', '1280',
+    '--height', '720',
+    '--frames', '120',
+    '--seed', '42',
+    '--steps', '6',
+    '--lora', '/mnt/gdrive/Models/Lora/MiniMax H3/dmad.safetensors:1',
+    '--lora', '/mnt/gdrive/Models/Lora/MiniMax H3/cinema.safetensors:0.7',
+    '-o', '/tmp/out.mp4',
+  ]);
+});
+
+test('generateViaTelaVideo and generateViaTelaImage forward steps over HTTP when no LoRA is set', async () => {
   const payloads: Array<{ url: string; body: Record<string, unknown> }> = [];
   const server = http.createServer(async (req, res) => {
     const chunks: Buffer[] = [];
@@ -74,8 +105,6 @@ test('generateViaTelaVideo and generateViaTelaImage forward lora and steps', asy
       prompt: 'starry night',
       width: 1280,
       height: 720,
-      lora: '/models/loras/h3_accel.safetensors',
-      loraStrength: 0.9,
       steps: 8,
       resolveMedia: async () => ({ buffer: Buffer.alloc(0), filename: 'unused', mimeType: 'image/png' }),
     });
@@ -86,36 +115,15 @@ test('generateViaTelaVideo and generateViaTelaImage forward lora and steps', asy
       prompt: 'starry night still',
       width: 1280,
       height: 720,
-      lora: 'style.safetensors',
-      loraStrength: 0.75,
       steps: 12,
       resolveMedia: async () => ({ buffer: Buffer.alloc(0), filename: 'unused', mimeType: 'image/png' }),
     });
 
     assert.equal(payloads.length, 2);
-    assert.equal(payloads[0]?.body.lora, '/models/loras/h3_accel.safetensors:0.9');
     assert.equal(payloads[0]?.body.steps, 8);
-    assert.equal(payloads[1]?.body.lora, 'style.safetensors:0.75');
+    assert.equal(payloads[0]?.body.lora, undefined);
     assert.equal(payloads[1]?.body.steps, 12);
-
-    await generateViaTelaVideo({
-      baseUrl,
-      model: 'local/minimax-h3-fl2va',
-      prompt: 'starry night',
-      width: 1280,
-      height: 720,
-      loras: [
-        { path: '/models/loras/accel.safetensors', strength: 1.0, trigger: 'fast_motion' },
-        { path: '/models/loras/cinema.safetensors', strength: 0.65, trigger: 'cinematic_lighting' },
-      ],
-      steps: 6,
-      resolveMedia: async () => ({ buffer: Buffer.alloc(0), filename: 'unused', mimeType: 'image/png' }),
-    });
-
-    assert.equal(payloads.length, 3);
-    assert.deepEqual(payloads[2]?.body.loras, ['/models/loras/accel.safetensors:1', '/models/loras/cinema.safetensors:0.65']);
-    assert.equal(payloads[2]?.body.prompt, 'starry night, fast_motion, cinematic_lighting');
-    assert.equal(appendLoraTriggerWords('a girl, anime_style', [{ path: 'x', trigger: 'anime_style' }]), 'a girl, anime_style');
+    assert.equal(payloads[1]?.body.lora, undefined);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }

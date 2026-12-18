@@ -2,6 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { ProviderConfig, ProviderTestResult } from '../../shared/types.ts';
 import { buildProviderConnectionFailure, extractSafeEndpointTarget } from '../../shared/provider-errors.ts';
 import { appendLoraTriggerWords, formatTelaLoraArgs, type TelaLoraSpec } from './tela-loras.ts';
+import { renderViaTelaCli } from './tela-cli.ts';
 
 export const DEFAULT_TELA_URL = 'http://127.0.0.1:8765';
 
@@ -314,6 +315,16 @@ export async function generateViaTelaVideo(
   const frames = Math.min(362, Math.max(5, Math.round(duration * 24)));
 
   const loraArgs = formatTelaLoraArgs({ lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras });
+  if (loraArgs.length > 0) {
+    return {
+      outputs: await renderViaTelaCli({
+        modality: 'video', prompt: opts.prompt, width: opts.width, height: opts.height, frames,
+        seed: opts.seed, steps: opts.steps, lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras,
+        image: opts.image, lastImage: opts.lastImage, referenceImages: opts.referenceImages,
+        signal: opts.signal, onProgress: opts.onProgress, resolveMedia: opts.resolveMedia,
+      }),
+    };
+  }
   const effectivePrompt = appendLoraTriggerWords(opts.prompt, opts.loras);
   const payload: Record<string, unknown> = {
     prompt: effectivePrompt,
@@ -490,6 +501,15 @@ export async function generateViaTelaImage(
   const hasRefs = Boolean(opts.referenceImages?.length);
   const endpoint = hasRefs ? `${v1Url}/images/edits` : `${v1Url}/images/generations`;
   const loraArgs = formatTelaLoraArgs({ lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras });
+  if (loraArgs.length > 0) {
+    return {
+      outputs: await renderViaTelaCli({
+        modality: 'image', prompt: opts.prompt, width: opts.width, height: opts.height,
+        seed: opts.seed, steps: opts.steps, lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras,
+        referenceImages: opts.referenceImages, signal: opts.signal, onProgress: opts.onProgress, resolveMedia: opts.resolveMedia,
+      }),
+    };
+  }
   const effectivePrompt = appendLoraTriggerWords(opts.prompt, opts.loras);
   const payload: Record<string, unknown> = {
     prompt: effectivePrompt,
