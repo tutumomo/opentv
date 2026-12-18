@@ -38,6 +38,7 @@ test('listTelaLoras scans custom LoRA directories recursively', async () => {
 test('buildTelaRenderArgs builds CLI args with stacked LoRAs, triggers, and steps', () => {
   const args = buildTelaRenderArgs({
     modality: 'video',
+    checkpoint: 'minimax_h3_fl2va_pruned_int8_convrot_ssd.safetensors',
     prompt: 'starry night',
     width: 1280,
     height: 720,
@@ -53,6 +54,7 @@ test('buildTelaRenderArgs builds CLI args with stacked LoRAs, triggers, and step
   assert.equal(appendLoraTriggerWords('a girl, anime_style', [{ path: 'x', trigger: 'anime_style' }]), 'a girl, anime_style');
   assert.deepEqual(args, [
     'render',
+    '--checkpoint', 'minimax_h3_fl2va_pruned_int8_convrot_ssd.safetensors',
     '--prompt', 'starry night, fast_motion',
     '--width', '1280',
     '--height', '720',

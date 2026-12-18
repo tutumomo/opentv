@@ -318,7 +318,7 @@ export async function generateViaTelaVideo(
   if (loraArgs.length > 0) {
     return {
       outputs: await renderViaTelaCli({
-        modality: 'video', prompt: opts.prompt, width: opts.width, height: opts.height, frames,
+        modality: 'video', model: opts.model, availableModels, prompt: opts.prompt, width: opts.width, height: opts.height, frames,
         seed: opts.seed, steps: opts.steps, lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras,
         image: opts.image, lastImage: opts.lastImage, referenceImages: opts.referenceImages,
         signal: opts.signal, onProgress: opts.onProgress, resolveMedia: opts.resolveMedia,
@@ -504,7 +504,7 @@ export async function generateViaTelaImage(
   if (loraArgs.length > 0) {
     return {
       outputs: await renderViaTelaCli({
-        modality: 'image', prompt: opts.prompt, width: opts.width, height: opts.height,
+        modality: 'image', model: opts.model, availableModels, prompt: opts.prompt, width: opts.width, height: opts.height,
         seed: opts.seed, steps: opts.steps, lora: opts.lora, loraStrength: opts.loraStrength, loras: opts.loras,
         referenceImages: opts.referenceImages, signal: opts.signal, onProgress: opts.onProgress, resolveMedia: opts.resolveMedia,
       }),

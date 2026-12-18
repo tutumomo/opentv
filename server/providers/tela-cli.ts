@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,6 +8,7 @@ import { appendLoraTriggerWords, formatTelaLoraArgs, type TelaLoraSpec } from '.
 
 export interface TelaCliRenderOptions {
   modality: 'video' | 'image';
+  checkpoint?: string;
   prompt: string;
   width: number;
   height: number;
@@ -29,17 +30,67 @@ export function resolveTelaBinary(): string {
   return 'tela';
 }
 
+export function resolveTelaCliCheckpoint(
+  modality: 'video' | 'image',
+  requestedModel: string,
+  availableIds: string[] = [],
+): string | undefined {
+  const req = requestedModel.trim();
+  if (req && !req.startsWith('local/')) return req;
+
+  const home = os.homedir();
+  const dirs = [
+    path.join(home, '.tela', 'models', 'diffusion_models'),
+    path.join(home, 'ComfyUI', 'models', 'diffusion_models'),
+  ];
+  const diskFiles: string[] = [];
+  for (const dir of dirs) {
+    try {
+      for (const name of readdirSync(dir)) {
+        if (name.endsWith('.safetensors')) diskFiles.push(name);
+      }
+    } catch {
+      // fail-open: missing diffusion_models folder
+    }
+  }
+
+  const pool = [...availableIds, ...diskFiles];
+  if (modality === 'image') {
+    return (
+      pool.find((id) => /minimax[_-]?h3[_-]?image/i.test(id)) ||
+      pool.find((id) => /h3[_-]?image/i.test(id)) ||
+      pool.find((id) => /ideogram/i.test(id))
+    );
+  }
+
+  const lower = req.toLowerCase();
+  if (lower.includes('ref2va') || lower.includes('ref')) {
+    return (
+      pool.find((id) => /minimax[_-]?h3.*ref2va/i.test(id) && !/image/i.test(id)) ||
+      pool.find((id) => /minimax[_-]?h3/i.test(id) && !/image/i.test(id))
+    );
+  }
+  return (
+    pool.find((id) => /minimax[_-]?h3.*fl2va/i.test(id) && !/image/i.test(id)) ||
+    pool.find((id) => /minimax[_-]?h3.*t2va/i.test(id) && !/image/i.test(id)) ||
+    pool.find((id) => /minimax[_-]?h3/i.test(id) && !/image/i.test(id))
+  );
+}
+
 export function buildTelaRenderArgs(opts: TelaCliRenderOptions): string[] {
   const effectivePrompt = appendLoraTriggerWords(opts.prompt, opts.loras);
-  const args: string[] = [
-    'render',
+  const args: string[] = ['render'];
+  if (opts.checkpoint) {
+    args.push('--checkpoint', opts.checkpoint);
+  }
+  args.push(
     '--prompt',
     effectivePrompt,
     '--width',
     String(opts.width),
     '--height',
     String(opts.height),
-  ];
+  );
 
   if (opts.modality === 'video' && opts.frames !== undefined) {
     args.push('--frames', String(opts.frames));
@@ -80,6 +131,8 @@ function extFromMime(mimeType: string, fallback: string): string {
 
 export async function renderViaTelaCli(opts: {
   modality: 'video' | 'image';
+  model: string;
+  availableModels?: string[];
   prompt: string;
   width: number;
   height: number;
@@ -127,8 +180,10 @@ export async function renderViaTelaCli(opts: {
 
     const outExt = opts.modality === 'video' ? '.mp4' : '.png';
     const outputPath = path.join(workDir, `output${outExt}`);
+    const checkpoint = resolveTelaCliCheckpoint(opts.modality, opts.model, opts.availableModels);
     const args = buildTelaRenderArgs({
       modality: opts.modality,
+      checkpoint,
       prompt: opts.prompt,
       width: opts.width,
       height: opts.height,
@@ -146,11 +201,17 @@ export async function renderViaTelaCli(opts: {
 
     await opts.onProgress?.(`Running local tela render (${opts.modality} with LoRA)...`);
     const binary = resolveTelaBinary();
-    await execFileAsync(binary, args, {
-      timeout: 15 * 60_000,
-      maxBuffer: 16 * 1024 * 1024,
-      signal: opts.signal,
-    });
+    try {
+      await execFileAsync(binary, args, {
+        timeout: 15 * 60_000,
+        maxBuffer: 16 * 1024 * 1024,
+        signal: opts.signal,
+      });
+    } catch (err) {
+      const execErr = err as { stderr?: string | Buffer; stdout?: string | Buffer; message?: string };
+      const detail = String(execErr.stderr || execErr.stdout || execErr.message || err).trim();
+      throw new Error(`tela render failed: ${detail.slice(-500)}`);
+    }
 
     const buffer = await readFile(outputPath);
     return [{
