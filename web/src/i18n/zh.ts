@@ -786,5 +786,14 @@ export const zh = {
       VIDEO_FAILED: '镜头视频生成失败',
     },
   },
+  telaLora: {
+    lora: 'LoRA 模型',
+    none: '不使用',
+    custom: '自定义路径…',
+    strength: 'LoRA 强度',
+    steps: '采样步数',
+    refresh: '刷新 LoRA 列表',
+    customPlaceholder: '输入 LoRA 路径或名称',
+  },
   voiceCompanion: voiceCompanionZh, openskydive: openskydiveZh, telemetry: zhTelemetry,
 } as const;

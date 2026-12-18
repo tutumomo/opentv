@@ -385,7 +385,7 @@ export interface CanvasNodeData extends Record<string, unknown> {
   keepClipAudio?: boolean;
   burnSubtitles?: boolean;
   voiceId?: string;
-  seed?: number;
+  seed?: number; lora?: string; loraStrength?: number; steps?: number;
   fps?: number;
   width?: number;
   height?: number;

@@ -2967,6 +2967,7 @@ export class ProviderService {
         prompt: req.prompt,
         aspectRatio: req.aspectRatio,
         resolution: req.resolution, referenceImages: req.referenceImages,
+        seed: typeof req.extraParams?.seed === 'number' ? req.extraParams.seed : undefined, lora: typeof req.extraParams?.lora === 'string' ? req.extraParams.lora : undefined, loraStrength: typeof req.extraParams?.loraStrength === 'number' ? req.extraParams.loraStrength : undefined, steps: typeof req.extraParams?.steps === 'number' ? req.extraParams.steps : undefined,
         signal: req.signal,
         onProgress: req.onProgress,
       });
@@ -3187,7 +3188,7 @@ export class ProviderService {
         duration: req.duration,
         resolution: req.resolution,
         aspectRatio: req.aspectRatio,
-        seed: typeof req.extraParams?.seed === 'number' ? req.extraParams.seed : undefined,
+        seed: typeof req.extraParams?.seed === 'number' ? req.extraParams.seed : undefined, lora: typeof req.extraParams?.lora === 'string' ? req.extraParams.lora : undefined, loraStrength: typeof req.extraParams?.loraStrength === 'number' ? req.extraParams.loraStrength : undefined, steps: typeof req.extraParams?.steps === 'number' ? req.extraParams.steps : undefined,
         signal: req.signal,
         onProgress: req.onProgress,
       });
@@ -3620,7 +3621,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
       outscale?: number;
       imagePaths?: string[];
       consistencyImagePaths?: string[];
-      seed?: number;
+      seed?: number; lora?: string; loraStrength?: number; steps?: number;
       mode?: string;
       idempotencyKey?: string;
       onProgress?: (progress: number, message?: string) => void;
@@ -3643,7 +3644,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
         mode: input.mode,
         referenceImages: input.imagePaths,
         consistencyImagePaths: input.consistencyImagePaths,
-        extraParams: input.seed !== undefined ? { seed: input.seed } : undefined,
+        extraParams: (input.seed !== undefined || input.lora || input.loraStrength !== undefined || input.steps !== undefined) ? { ...(input.seed !== undefined ? { seed: input.seed } : {}), ...(input.lora ? { lora: input.lora } : {}), ...(input.loraStrength !== undefined ? { loraStrength: input.loraStrength } : {}), ...(input.steps !== undefined ? { steps: input.steps } : {}) } : undefined,
         idempotencyKey: input.idempotencyKey,
         onProgressUpdate: input.onProgress
           ? (pct, message) => {
@@ -3714,7 +3715,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
       audioPath?: string;
       mode?: string;
       nodeMode?: string;
-      seed?: number;
+      seed?: number; lora?: string; loraStrength?: number; steps?: number;
       idempotencyKey?: string;
       queueTicket?: number;
       queueMaxConcurrency?: number;
@@ -3763,7 +3764,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
         generateAudio: input.generateAudio,
         extraParams: {
           ...(input.negativePrompt ? { negative_prompt: input.negativePrompt } : {}),
-          ...(input.seed !== undefined ? { seed: input.seed } : {}),
+          ...(input.seed !== undefined ? { seed: input.seed } : {}), ...(input.lora ? { lora: input.lora } : {}), ...(input.loraStrength !== undefined ? { loraStrength: input.loraStrength } : {}), ...(input.steps !== undefined ? { steps: input.steps } : {}),
         },
         idempotencyKey: input.idempotencyKey,
         queueTicket: input.queueTicket,

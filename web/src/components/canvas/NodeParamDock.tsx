@@ -1,4 +1,4 @@
-import { MediaThumbnail } from '@/components/common/MediaThumbnail';
+import { MediaThumbnail } from '@/components/common/MediaThumbnail'; import { TelaLoraControls } from './TelaLoraControls';
 import { use } from 'react';
 import { PortalContainer } from '../../productRoot';
 import { isArkVideoModel } from '@shared/compatible-provider';
@@ -4092,17 +4092,9 @@ const StandardNodeParamDock: React.FC<NodeParamDockProps> = ({
                     </label>
                     <div className="otv-form-row">
                       <span className="otv-muted" style={{ fontSize: 'var(--od-text-xs)' }}>{isZh ? '随机种子' : 'Seed'}</span>
-                      <input
-                        type="number"
-                        className="otv-input"
-                        style={{ width: 116 }}
-                        placeholder="Auto"
-                        value={node.data.seed ?? ''}
-                        onChange={(e) =>
-                          updateNode(node.id, { seed: e.target.value ? Number(e.target.value) : undefined })
-                        }
-                      />
+                      <input type="number" className="otv-input" style={{ width: 116 }} placeholder="Auto" value={node.data.seed ?? ''} onChange={(e) => updateNode(node.id, { seed: e.target.value ? Number(e.target.value) : undefined })} />
                     </div>
+                    <TelaLoraControls node={node} model={effectiveModel} updateNode={updateNode} />
                   </div>
                 </DockPopoverPortal>
               )}

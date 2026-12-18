@@ -1330,21 +1330,11 @@ export const api = {
     return request('/local-h3/stop', { method: 'POST' });
   },
 
-  async getLocalH3Logs(): Promise<{
-    managed: boolean;
-    running: boolean;
-    pid?: number;
-    exitCode: number | null;
-    cancellable?: boolean;
-    failureReason?: 'disk' | 'cancelled';
-    command?: string;
-    logPath: string;
-    startedAt?: string;
-    progressPercent?: number;
-    progressDetail?: string;
-    lines: string[];
-  }> {
+  async getLocalH3Logs(): Promise<{ managed: boolean; running: boolean; pid?: number; exitCode: number | null; cancellable?: boolean; failureReason?: 'disk' | 'cancelled'; command?: string; logPath: string; startedAt?: string; progressPercent?: number; progressDetail?: string; lines: string[] }> {
     return request('/local-h3/logs');
+  },
+  async getTelaLoras(): Promise<{ loras: Array<{ name: string; relativePath: string; fullPath: string; source: 'tela' | 'comfyui' | 'custom'; sizeMb: number }> }> {
+    return request('/local-h3/loras');
   },
 
   async checkMcpConnection(mode: 'both' | 'http' | 'stdio' = 'both'): Promise<McpCheckResponse> {

@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import type { ProviderConfig, ProviderTestResult } from '../../shared/types.ts';
 import { buildProviderConnectionFailure, extractSafeEndpointTarget } from '../../shared/provider-errors.ts';
+import { formatTelaLoraArg } from './tela-loras.ts';
 
 export const DEFAULT_TELA_URL = 'http://127.0.0.1:8765';
 
@@ -28,6 +29,9 @@ export interface TelaVideoGenerationOptions {
   width: number;
   height: number;
   seed?: number;
+  lora?: string;
+  loraStrength?: number;
+  steps?: number;
   signal?: AbortSignal;
   onProgress?: (status: string) => void | Promise<void>;
   resolveMedia: (
@@ -46,6 +50,9 @@ export interface TelaImageGenerationOptions {
   height: number;
   referenceImages?: Array<string | Buffer>;
   seed?: number;
+  lora?: string;
+  loraStrength?: number;
+  steps?: number;
   signal?: AbortSignal;
   onProgress?: (status: string) => void | Promise<void>;
   resolveMedia: (
@@ -304,6 +311,7 @@ export async function generateViaTelaVideo(
   const duration = opts.duration ?? 5;
   const frames = Math.min(362, Math.max(5, Math.round(duration * 24)));
 
+  const loraArg = formatTelaLoraArg(opts.lora, opts.loraStrength);
   const payload: Record<string, unknown> = {
     prompt: opts.prompt,
     size: `${opts.width}x${opts.height}`,
@@ -311,6 +319,8 @@ export async function generateViaTelaVideo(
     frames,
     ...(resolvedModel ? { model: resolvedModel } : {}),
     ...(opts.seed !== undefined ? { seed: opts.seed } : {}),
+    ...(loraArg ? { lora: loraArg } : {}),
+    ...(opts.steps !== undefined && opts.steps > 0 ? { steps: Math.round(opts.steps) } : {}),
   };
 
   if (opts.image) {
@@ -476,12 +486,15 @@ export async function generateViaTelaImage(
 
   const hasRefs = Boolean(opts.referenceImages?.length);
   const endpoint = hasRefs ? `${v1Url}/images/edits` : `${v1Url}/images/generations`;
+  const loraArg = formatTelaLoraArg(opts.lora, opts.loraStrength);
   const payload: Record<string, unknown> = {
     prompt: opts.prompt,
     size: `${opts.width}x${opts.height}`,
     response_format: 'b64_json',
     ...(resolvedModel ? { model: resolvedModel } : {}),
     ...(opts.seed !== undefined ? { seed: opts.seed } : {}),
+    ...(loraArg ? { lora: loraArg } : {}),
+    ...(opts.steps !== undefined && opts.steps > 0 ? { steps: Math.round(opts.steps) } : {}),
   };
 
   if (hasRefs && opts.referenceImages) {

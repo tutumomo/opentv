@@ -161,7 +161,7 @@ export interface ProviderGatewayLike extends AudioModelSource {
     outscale?: number;
     imagePaths?: string[];
     consistencyImagePaths?: string[];
-    seed?: number;
+    seed?: number; lora?: string; loraStrength?: number; steps?: number;
     mode?: string;
     idempotencyKey?: string;
     onProgress?: (progress: number, message?: string) => void;
@@ -199,7 +199,7 @@ export interface ProviderGatewayLike extends AudioModelSource {
     audioPath?: string;
     mode?: string;
     nodeMode?: string;
-    seed?: number;
+    seed?: number; lora?: string; loraStrength?: number; steps?: number;
     idempotencyKey?: string;
     queueTicket?: number;
     queueMaxConcurrency?: number;
@@ -2677,7 +2677,7 @@ export class WorkflowExecutor {
                   outscale: effectiveNode.data.outscale,
                   imagePaths: validationContext.imagePaths,
                   consistencyImagePaths: validationContext.consistencyImagePaths,
-                  seed: batchSeed,
+                  seed: batchSeed, lora: typeof effectiveNode.data.lora === 'string' ? effectiveNode.data.lora : undefined, loraStrength: typeof effectiveNode.data.loraStrength === 'number' ? effectiveNode.data.loraStrength : undefined, steps: typeof effectiveNode.data.steps === 'number' ? effectiveNode.data.steps : undefined,
                   mode: effectiveNode.data.mode || imageMode,
                   idempotencyKey: batchCount > 1 ? `${executionIdempotencyKey}-b${batchIdx}` : executionIdempotencyKey,
                   onProgress: (pct, msg) => {
@@ -2922,7 +2922,7 @@ export class WorkflowExecutor {
             audioPath: isLipsync ? upstreamAudioPath : undefined,
             mode: validationContext.mode,
             nodeMode: modeLower,
-            seed: batchSeed,
+            seed: batchSeed, lora: typeof effectiveNode.data.lora === 'string' ? effectiveNode.data.lora : undefined, loraStrength: typeof effectiveNode.data.loraStrength === 'number' ? effectiveNode.data.loraStrength : undefined, steps: typeof effectiveNode.data.steps === 'number' ? effectiveNode.data.steps : undefined,
             idempotencyKey: batchCount > 1 ? `${executionIdempotencyKey}-b${batchIdx}` : executionIdempotencyKey,
             queueTicket: sharedQueueTicket,
             queueMaxConcurrency: options.queueMaxConcurrency,

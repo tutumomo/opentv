@@ -146,7 +146,7 @@ import { TemplateStore } from './projects/templates.ts';
 import { ProjectWatcher } from './projects/watcher.ts';
 import { cancelLocalH3, getLocalH3LaunchStatus, setLocalH3InstallPolicy, startLocalH3, stopLocalH3 } from './providers/h3-install.ts';
 import { connectLocalH3Provider, type ConnectLocalH3Input } from './providers/h3-connect.ts';
-import { runLocalH3Doctor } from './providers/local-video.ts';
+import { runLocalH3Doctor } from './providers/local-video.ts'; import { listTelaLoras } from './providers/tela-loras.ts';
 import {
   createWorkflowProviderAdapter, getProviderService, loadLocalEnvOnce, MissingProviderCredentialsError, ProviderService,
 } from './providers/store.ts';
@@ -2689,10 +2689,8 @@ export async function createServer(
   api.post('/local-h3/stop', async c => c.json({ stopped: await stopLocalH3(providers) }));
   api.post('/local-h3/cancel', (c) => c.json({ cancelled: cancelLocalH3(providers) }));
 
-  api.get('/local-h3/logs', async (c) => {
-    const status = getLocalH3LaunchStatus(providers);
-    return c.json(status);
-  });
+  api.get('/local-h3/logs', async (c) => c.json(getLocalH3LaunchStatus(providers)));
+  api.get('/local-h3/loras', async (c) => c.json({ loras: await listTelaLoras() }));
 
   // ==================== USER SETTINGS & DIAGNOSTICS ====================
 
