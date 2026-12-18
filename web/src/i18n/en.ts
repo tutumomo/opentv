@@ -786,14 +786,6 @@ export const en = {
       VIDEO_FAILED: 'The shot video failed to generate',
     },
   },
-  telaLora: {
-    lora: 'LoRA',
-    none: 'None',
-    custom: 'Custom path...',
-    strength: 'Strength',
-    steps: 'Steps',
-    refresh: 'Refresh LoRA list',
-    customPlaceholder: 'LoRA path or name',
-  },
+  telaLora: { lora: 'LoRA', strength: 'Strength', steps: 'Steps', refresh: 'Refresh LoRA list', searchPlaceholder: 'Search or enter LoRA path...', noMatches: 'No matching LoRAs (press Enter or leave as custom path)', clear: 'Clear LoRA' },
   voiceCompanion: voiceCompanionEn, openskydive: openskydiveEn, telemetry: enTelemetry,
 } as const;
