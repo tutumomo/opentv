@@ -123,10 +123,11 @@ function LoraRowEditor({
             style={{
               position: 'absolute',
               top: '100%',
-              left: 0,
               right: 0,
+              left: 'auto',
+              width: 'min(760px, 85vw)',
               marginTop: 'var(--od-space-4)',
-              maxHeight: 200,
+              maxHeight: 360,
               overflowY: 'auto',
               zIndex: 40,
               background: 'var(--od-raised)',
