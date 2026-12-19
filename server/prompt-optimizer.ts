@@ -13,6 +13,7 @@ export interface OptimizePromptResult {
   optimizedPrompt: string;
   source: 'llm' | 'local';
   model?: string;
+  fallbackReason?: string;
 }
 
 export interface TextGeneratorLike {
@@ -193,57 +194,72 @@ export function buildFallbackOptimizedPrompt(input: OptimizePromptInput): string
         : `, styled with ${input.styleHints.join(', ')}`
       : '';
 
+  const appendSuffix = (base: string, suffix: string): string => {
+    const cleanSuffix = suffix.trim().replace(/^[，,。.]+/, '').trim();
+    if (!cleanSuffix || base.includes(cleanSuffix)) return base;
+    return `${base}${suffix}`;
+  };
+
   if (input.nodeType === 'image') {
     if (mode === 'upscale') {
-      return isZh
-        ? `${raw}，超高清细节精绘，锐利真实的材质微纹理，自然细腻的光影过渡，纯净无噪点${styleSuffix}`
-        : `${raw}, ultra-high-resolution detail enhancement, crisp micro-textures, natural tonal transitions, clean artifact-free finish${styleSuffix}`;
+      const suffix = isZh
+        ? `，超高清细节精绘，锐利真实的材质微纹理，自然细腻的光影过渡，纯净无噪点${styleSuffix}`
+        : `, ultra-high-resolution detail enhancement, crisp micro-textures, natural tonal transitions, clean artifact-free finish${styleSuffix}`;
+      return appendSuffix(raw, suffix);
     }
-    return isZh
-      ? `${raw}，电影级构图与景深层次，富有质感的自然主光与柔和轮廓光，细腻的色彩氛围与真实材质细节${styleSuffix}`
-      : `${raw}, cinematic framing and layered depth of field, sculpted key light with subtle rim lighting, refined color grading and rich material textures${styleSuffix}`;
+    const suffix = isZh
+      ? `，电影级构图与景深层次，富有质感的自然主光与柔和轮廓光，细腻的色彩氛围与真实材质细节${styleSuffix}`
+      : `, cinematic framing and layered depth of field, sculpted key light with subtle rim lighting, refined color grading and rich material textures${styleSuffix}`;
+    return appendSuffix(raw, suffix);
   }
 
   if (input.nodeType === 'video') {
     if (mode === 'first-last-frame') {
-      return isZh
-        ? `${raw}，镜头平滑连贯推轨过渡，主体动作自然流畅，光影随运动柔和变化，保持电影级画面连贯性${styleSuffix}`
-        : `${raw}, smooth continuous camera dolly transition, fluid natural subject motion, seamless lighting continuity, cinematic pacing${styleSuffix}`;
+      const suffix = isZh
+        ? `，镜头平滑连贯推轨过渡，主体动作自然流畅，光影随运动柔和变化，保持电影级画面连贯性${styleSuffix}`
+        : `, smooth continuous camera dolly transition, fluid natural subject motion, seamless lighting continuity, cinematic pacing${styleSuffix}`;
+      return appendSuffix(raw, suffix);
     }
-    return isZh
-      ? `${raw}，电影级缓慢推镜跟拍，自然的肢体与环境动态细节，富有层次的体积光影与稳定流畅的运动节奏${styleSuffix}`
-      : `${raw}, cinematic slow tracking camera movement, lifelike subject and environmental dynamics, atmospheric volumetric lighting, smooth fluid motion${styleSuffix}`;
+    const suffix = isZh
+      ? `，电影级缓慢推镜跟拍，自然的肢体与环境动态细节，富有层次的体积光影与稳定流畅的运动节奏${styleSuffix}`
+      : `, cinematic slow tracking camera movement, lifelike subject and environmental dynamics, atmospheric volumetric lighting, smooth fluid motion${styleSuffix}`;
+    return appendSuffix(raw, suffix);
   }
 
   if (input.nodeType === 'audio') {
     if (mode === 'text-to-music') {
-      return isZh
-        ? `${raw}，层次丰富的电影配乐编曲，情绪自然递进，清晰温暖的乐器质感与宽广空间混音`
-        : `${raw}, layered cinematic score arrangement, expressive dynamic build, warm detailed instrumentation, spacious studio mix`;
+      const suffix = isZh
+        ? '，层次丰富的电影配乐编曲，情绪自然递进，清晰温暖的乐器质感与宽广空间混音'
+        : ', layered cinematic score arrangement, expressive dynamic build, warm detailed instrumentation, spacious studio mix';
+      return appendSuffix(raw, suffix);
     }
     if (mode === 'text-to-sfx' || mode === 'text-to-sound-effects') {
-      return isZh
-        ? `${raw}，高保真立体声环境音效，声源质感清晰真实，带有自然空间混响与干净利落的起落层次`
-        : `${raw}, high-fidelity stereo sound effect, crisp realistic acoustic texture, natural spatial reverb, clean attack and decay`;
+      const suffix = isZh
+        ? '，高保真立体声环境音效，声源质感清晰真实，带有自然空间混响与干净利落的起落层次'
+        : ', high-fidelity stereo sound effect, crisp realistic acoustic texture, natural spatial reverb, clean attack and decay';
+      return appendSuffix(raw, suffix);
     }
     return raw;
   }
 
   if (input.nodeType === 'stage3d') {
-    return isZh
-      ? `${raw}，明确前中后景空间层次与角色站位关系，搭配电影主光与轮廓光氛围，预留全景与中近景机位调度`
-      : `${raw}, clear foreground-midground-background spatial staging, intentional actor blocking, cinematic key and rim lighting, ready for wide and close-up camera coverage`;
+    const suffix = isZh
+      ? '，明确前中后景空间层次与角色站位关系，搭配电影主光与轮廓光氛围，预留全景与中近景机位调度'
+      : ', clear foreground-midground-background spatial staging, intentional actor blocking, cinematic key and rim lighting, ready for wide and close-up camera coverage';
+    return appendSuffix(raw, suffix);
   }
 
   if (input.nodeType === 'script' || input.nodeType === 'director') {
-    return isZh
-      ? `${raw}。画面具有鲜明的视觉氛围与戏剧张力，包含清晰的环境交代、主角动作细节与情绪节奏推进，适合拆解为多镜头分镜。`
-      : `${raw}. Strong visual atmosphere and dramatic tension with clear setting establishment, expressive character action beats, and rhythmic pacing ready for multi-shot breakdown.`;
+    const suffix = isZh
+      ? '。画面具有鲜明的视觉氛围与戏剧张力，包含清晰的环境交代、主角动作细节与情绪节奏推进，适合拆解为多镜头分镜。'
+      : '. Strong visual atmosphere and dramatic tension with clear setting establishment, expressive character action beats, and rhythmic pacing ready for multi-shot breakdown.';
+    return appendSuffix(raw, suffix);
   }
 
-  return isZh
-    ? `${raw}，画面与情绪表达清晰具体，富有电影质感与叙事细节`
-    : `${raw}, vivid and specific visual imagery with cinematic mood and clear narrative detail`;
+  const suffix = isZh
+    ? '，画面与情绪表达清晰具体，富有电影质感与叙事细节'
+    : ', vivid and specific visual imagery with cinematic mood and clear narrative detail';
+  return appendSuffix(raw, suffix);
 }
 
 export async function optimizeNodePrompt(
@@ -261,13 +277,14 @@ export async function optimizeNodePrompt(
     ? `请优化以下提示词：\n${raw}`
     : `Optimize the following prompt:\n${raw}`;
 
+  let fallbackReason: string | undefined;
   if (providers) {
     try {
       const res = await providers.generateText({
         prompt: userPrompt,
         systemPrompt,
         temperature: 0.7,
-        maxTokens: 600,
+        maxTokens: 2048,
         signal,
       });
       const cleaned = stripWrappingQuotes(res.text || '');
@@ -278,32 +295,40 @@ export async function optimizeNodePrompt(
           model: res.model,
         };
       }
-    } catch {
-      // Fall back gracefully when no text model/provider is configured or reachable.
+      fallbackReason = 'empty_response';
+    } catch (err) {
+      fallbackReason = err instanceof Error ? err.message.slice(0, 160) : 'llm_error';
     }
+  } else {
+    fallbackReason = 'no_provider';
   }
 
   return {
     optimizedPrompt: preserveMentions(raw, buildFallbackOptimizedPrompt(input)),
     source: 'local',
+    fallbackReason,
   };
 }
+
+export type TranslateTargetLang = 'zh' | 'zh-TW' | 'zh-CN' | 'en' | 'ja';
 
 export interface TranslatePromptInput {
   prompt: string;
   nodeType?: NodeType;
-  targetLang?: 'zh' | 'en';
+  targetLang?: TranslateTargetLang;
 }
 
 export interface TranslatePromptResult {
   translatedPrompt: string;
   source: 'llm' | 'unavailable';
-  targetLang: 'zh' | 'en';
+  targetLang: TranslateTargetLang;
   model?: string;
 }
 
-export function resolveTranslateTargetLang(prompt: string, explicit?: 'zh' | 'en'): 'zh' | 'en' {
-  if (explicit === 'zh' || explicit === 'en') return explicit;
+const VALID_TRANSLATE_LANGS = new Set<TranslateTargetLang>(['zh', 'zh-TW', 'zh-CN', 'en', 'ja']);
+
+export function resolveTranslateTargetLang(prompt: string, explicit?: TranslateTargetLang): TranslateTargetLang {
+  if (explicit && VALID_TRANSLATE_LANGS.has(explicit)) return explicit;
   return /[\u4e00-\u9fff]/.test(prompt) ? 'en' : 'zh';
 }
 
@@ -312,13 +337,19 @@ export function buildTranslateSystemPrompt(input: TranslatePromptInput): string 
   const direction =
     target === 'en'
       ? 'Translate the prompt into natural, cinematic production English.'
-      : '请将这段提示词精准翻译为自然、富有画面感的影视创作中文。';
+      : target === 'ja'
+        ? 'Translate the prompt into natural, vivid cinematic Japanese.'
+        : target === 'zh-TW'
+          ? 'Please translate the prompt accurately into natural Traditional Chinese (Taiwan usage) suitable for film/video prompts.'
+          : target === 'zh-CN'
+            ? 'Please translate the prompt accurately into natural Simplified Chinese suitable for film/video prompts.'
+            : '请将这段提示词精准翻译为自然、富有画面感的影视创作中文。';
   const mentionRule =
-    target === 'en'
+    target === 'en' || target === 'ja'
       ? 'Preserve every @mention token (such as @[Image 1] or @Hero) verbatim without translating, renaming, or removing it.'
       : '如果原文包含 @[...] 或 @引用标记，必须原样保留这些标记，不要翻译或删除。';
   const formatRule =
-    target === 'en'
+    target === 'en' || target === 'ja'
       ? 'Return ONLY the translated prompt text with no quotes, markdown, or explanation.'
       : '只输出翻译后的提示词正文，不要加引号、标题或多余说明。';
 
@@ -338,14 +369,21 @@ export async function translateNodePrompt(
 
   if (providers) {
     try {
+      const instruction =
+        targetLang === 'en'
+          ? 'Translate to English:'
+          : targetLang === 'ja'
+            ? 'Translate to Japanese:'
+            : targetLang === 'zh-TW'
+              ? 'Translate to Traditional Chinese:'
+              : targetLang === 'zh-CN'
+                ? 'Translate to Simplified Chinese:'
+                : '翻译为中文：';
       const res = await providers.generateText({
-        prompt:
-          targetLang === 'en'
-            ? `Translate to English:\n${raw}`
-            : `翻译为中文：\n${raw}`,
+        prompt: `${instruction}\n${raw}`,
         systemPrompt: buildTranslateSystemPrompt(input),
         temperature: 0.3,
-        maxTokens: 600,
+        maxTokens: 2048,
         signal,
       });
       const cleaned = stripWrappingQuotes(res.text || '');

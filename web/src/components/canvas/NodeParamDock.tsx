@@ -2221,16 +2221,8 @@ const StandardNodeParamDock: React.FC<NodeParamDockProps> = ({
       } else {
         updateNode(node.id, { prompt: next });
       }
-      pushToast(
-        isZh
-          ? res.targetLang === 'en'
-            ? '已翻译为英文提示词'
-            : '已翻译为中文提示词'
-          : res.targetLang === 'en'
-            ? 'Translated prompt to English'
-            : 'Translated prompt to Chinese',
-        'success',
-      );
+      const langLabel = res.targetLang === 'en' ? t.promptTools.langEn : res.targetLang === 'ja' ? t.promptTools.langJa : res.targetLang === 'zh-TW' ? t.promptTools.langZhTw : res.targetLang === 'zh-CN' ? t.promptTools.langZhCn : t.promptTools.langZh;
+      pushToast(`${t.promptTools.translatedPrefix}${langLabel}`, 'success');
     } catch {
       pushToast(isZh ? '提示词翻译失败，请稍后重试' : 'Prompt translation failed. Try again.', 'error');
     } finally {
@@ -2287,12 +2279,8 @@ const StandardNodeParamDock: React.FC<NodeParamDockProps> = ({
         updateNode(node.id, { prompt: next });
       }
       pushToast(
-        isZh
-          ? res.source === 'llm'
-            ? '已按当前节点场景优化提示词'
-            : '已按当前节点场景润色提示词'
-          : 'Prompt refined for this node',
-        'success',
+        res.source === 'llm' ? t.promptTools.optimized : t.promptTools.fallback,
+        res.source === 'llm' ? 'success' : 'info',
       );
     } catch {
       pushToast(isZh ? '提示词优化失败，请稍后重试' : 'Prompt optimization failed. Try again.', 'error');

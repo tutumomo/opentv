@@ -692,7 +692,7 @@ export const api = {
     aspectRatio?: AspectRatio;
     locale?: string;
     styleHints?: string[];
-  }): Promise<{ optimizedPrompt: string; source: 'llm' | 'local'; model?: string }> {
+  }): Promise<{ optimizedPrompt: string; source: 'llm' | 'local'; model?: string; fallbackReason?: string }> {
     return request('/prompt/optimize', {
       method: 'POST',
       body: JSON.stringify(input),
@@ -702,11 +702,11 @@ export const api = {
   async translatePrompt(input: {
     prompt: string;
     nodeType?: CanvasNode['type'];
-    targetLang?: 'zh' | 'en';
+    targetLang?: 'zh' | 'zh-TW' | 'zh-CN' | 'en' | 'ja';
   }): Promise<{
     translatedPrompt: string;
     source: 'llm' | 'unavailable';
-    targetLang: 'zh' | 'en';
+    targetLang: 'zh' | 'zh-TW' | 'zh-CN' | 'en' | 'ja';
     model?: string;
   }> {
     return request('/prompt/translate', {

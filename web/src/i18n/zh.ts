@@ -787,5 +787,6 @@ export const zh = {
     },
   },
   telaLora: { lora: 'LoRA 模型', strength: 'LoRA 强度', steps: '采样步数', refresh: '刷新 LoRA 列表', searchPlaceholder: '输入关键词过滤或填写路径…', noMatches: '没有匹配的 LoRA（可保留为自定义路径）', clear: '清除 LoRA', add: '添加 LoRA', triggerPlaceholder: '触发词（可选）' },
+  promptTools: { optimized: '已按当前节点场景优化提示词', fallback: '文本模型未返回内容，已应用本地模板', translatedPrefix: '已翻译为：', langEn: '英文', langJa: '日文', langZhTw: '繁体中文', langZhCn: '简体中文', langZh: '中文' },
   voiceCompanion: voiceCompanionZh, openskydive: openskydiveZh, telemetry: zhTelemetry,
 } as const;

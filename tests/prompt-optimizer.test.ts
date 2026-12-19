@@ -1,8 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildFallbackOptimizedPrompt,
   buildOptimizeSystemPrompt,
   optimizeNodePrompt,
+  resolveTranslateTargetLang,
   translateNodePrompt,
 } from '../server/prompt-optimizer.ts';
 import { getDefaultNodeDimensions } from '../shared/canvas-graph.ts';
@@ -205,5 +207,20 @@ describe('prompt-optimizer', () => {
     assert.match(composed, /character turnaround reference sheet/i);
     assert.match(composed, /cyberpunk heroine/);
     assert.match(composed, /transparent background/i);
+  });
+
+  it('does not duplicate fallback suffix when applied twice', () => {
+    const input = { prompt: '少年仰望银河', nodeType: 'video' as const, locale: 'zh-CN' };
+    const once = buildFallbackOptimizedPrompt(input);
+    const twice = buildFallbackOptimizedPrompt({ ...input, prompt: once });
+    assert.equal(twice, once);
+  });
+
+  it('accepts zh-TW, zh-CN, ja, en, zh in resolveTranslateTargetLang', () => {
+    assert.equal(resolveTranslateTargetLang('中文提示词', 'ja'), 'ja');
+    assert.equal(resolveTranslateTargetLang('中文提示词', 'zh-TW'), 'zh-TW');
+    assert.equal(resolveTranslateTargetLang('English prompt', 'zh-CN'), 'zh-CN');
+    assert.equal(resolveTranslateTargetLang('中文提示词'), 'en');
+    assert.equal(resolveTranslateTargetLang('English prompt'), 'zh');
   });
 });

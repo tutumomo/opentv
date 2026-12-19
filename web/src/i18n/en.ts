@@ -787,5 +787,6 @@ export const en = {
     },
   },
   telaLora: { lora: 'LoRA', strength: 'Strength', steps: 'Steps', refresh: 'Refresh LoRA list', searchPlaceholder: 'Search or enter LoRA path...', noMatches: 'No matching LoRAs (press Enter or leave as custom path)', clear: 'Clear LoRA', add: 'Add LoRA', triggerPlaceholder: 'Trigger word (optional)' },
+  promptTools: { optimized: 'Prompt optimized for this node', fallback: 'LLM unavailable — applied local fallback', translatedPrefix: 'Translated prompt to ', langEn: 'English', langJa: 'Japanese', langZhTw: 'Traditional Chinese', langZhCn: 'Simplified Chinese', langZh: 'Chinese' },
   voiceCompanion: voiceCompanionEn, openskydive: openskydiveEn, telemetry: enTelemetry,
 } as const;

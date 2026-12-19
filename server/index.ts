@@ -893,7 +893,7 @@ export async function createServer(
     const body = (await c.req.json().catch(() => ({}))) as {
       prompt?: string;
       nodeType?: NodeType;
-      targetLang?: 'zh' | 'en';
+      targetLang?: 'zh' | 'zh-TW' | 'zh-CN' | 'en' | 'ja';
     };
     const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
     if (!prompt) {
@@ -904,7 +904,7 @@ export async function createServer(
       {
         prompt,
         nodeType: body.nodeType,
-        targetLang: body.targetLang === 'zh' || body.targetLang === 'en' ? body.targetLang : undefined,
+        targetLang: body.targetLang && ['zh', 'zh-TW', 'zh-CN', 'en', 'ja'].includes(body.targetLang) ? body.targetLang : undefined,
       },
       c.req.raw.signal,
     );
