@@ -43,8 +43,12 @@ checks the server capabilities. These checks keep library validation enabled.
 The resolver is a separate GPL-3.0-or-later program. The package includes
 GPL, PyInstaller and upstream third-party license texts in `app-server/resolver`.
 The release job assembles `resolver-sources.tar` from SHA-256 pins in
-`scripts/release/resolver-sources.lock`. It ships beside the installers and is
-included in SHA256SUMS. It contains the tagged build scripts and source for
+`scripts/release/resolver-sources.lock`. Download the archive from the URL in
+`app-server/resolver/NOTICE.txt`. For stable releases, use
+`https://releases.open-design.ai/opentv/desktop/stable/<version>/resolver-sources.tar`
+with the installed OpenTV version (omit the leading `v`). Test releases use
+`test` in place of `stable`. Check the archive against `SHA256SUMS.txt` in
+the same directory. It contains the tagged build scripts and source for
 the Python packages, runtimes and native libraries listed in the lock.
 Recheck the dependencies against all three desktop inputs on each upgrade. To test
 the archive locally, run `python3 scripts/release/resolver-sources.py /tmp/resolver-sources.tar` on Linux or macOS.

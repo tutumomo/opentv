@@ -587,6 +587,12 @@ test('resolver source must accompany the installers and participate in release c
   const resolverSources = join(arm.path, '..', '..', 'resolver-sources.tar');
   writeFileSync(resolverSources, 'archive');
   await assemble(source, output, { ...options, resolverSources: () => resolverSources });
+  const { resolverSourceUrl } = await import(new URL('../desktop/scripts/stage-resolver.mjs', import.meta.url).href);
+  const assets = await Promise.all(readdirSync(output).map(async name => ({
+    name, size: readFileSync(join(output, name)).length, digest: 'sha256:' + await sha256(join(output, name)),
+  })));
+  const manifest = plan({ tag_name: options.tag, draft: false, published_at: date, prerelease: false, assets });
+  assert.equal(manifest.files.find(file => file.name === 'resolver-sources.tar')?.url, resolverSourceUrl(manifest.version));
   assert.equal(readFileSync(join(output, 'resolver-sources.tar'), 'utf8'), 'archive');
   assert.ok(readFileSync(join(output, 'SHA256SUMS.txt'), 'utf8').includes(
     createHash('sha256').update('archive').digest('hex') + '  resolver-sources.tar'));

@@ -2,6 +2,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import brand from '../../shared/brand.json' with { type: 'json' };
+import desktopPackage from '../package.json' with { type: 'json' };
 import baseline from '../../shared/yt-dlp.json' with { type: 'json' };
 
 export async function resolverFile(cache, url, { sha256, size }, download = fetch) {
@@ -45,6 +47,12 @@ export async function resolverFile(cache, url, { sha256, size }, download = fetc
   }
 }
 
+export function resolverSourceUrl(version) {
+  const { updateFeedOrigin, updateFeedPrefix } = brand.internal;
+  const channel = version.includes('-') ? 'test' : 'stable';
+  return `${updateFeedOrigin}/${updateFeedPrefix}/${channel}/${version}/resolver-sources.tar`;
+}
+
 export async function stageResolver(platform, arch, desktop = path.resolve(import.meta.dirname, '..')) {
   if (!['win32', 'darwin', 'linux'].includes(platform) ||
       !(arch === 'x64' || (platform === 'darwin' && arch === 'arm64'))) {
@@ -78,8 +86,8 @@ export async function stageResolver(platform, arch, desktop = path.resolve(impor
   await writeFile(path.join(dir, 'NOTICE.txt'), [
     'yt-dlp ' + baseline.version + ' (' + asset.name + ')',
     'Standalone PyInstaller distribution, GPL-3.0-or-later. See COPYING.txt, PyInstaller-COPYING.txt and THIRD_PARTY_LICENSES.txt.',
-    'Source and build scripts: download resolver-sources.tar from the same OpenTV release as this installer.',
-    'https://github.com/nexu-io/opentv/releases',
+    'Corresponding source and build scripts for this OpenTV version:',
+    resolverSourceUrl(desktopPackage.version),
     'Upstream: https://github.com/yt-dlp/yt-dlp/tree/' + baseline.version,
     '',
   ].join('\n'));
