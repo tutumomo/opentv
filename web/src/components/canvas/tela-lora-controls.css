@@ -1,0 +1,38 @@
+.otv-tela-lora-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: var(--od-space-8);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--od-space-4) var(--od-space-8);
+  border-radius: var(--od-radius-sm);
+  color: var(--od-text);
+  font-size: var(--od-text-xs);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.otv-tela-lora-option:hover {
+  background: var(--od-hover);
+}
+
+.otv-tela-lora-option.is-active {
+  background: var(--od-accent-soft, var(--od-hover));
+}
+
+.otv-tela-lora-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.otv-tela-lora-size {
+  width: 76px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--od-muted);
+}

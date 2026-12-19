@@ -6,6 +6,7 @@ import RiAddLine from 'open-design-ui/icons/add-line';
 import RiCloseLine from 'open-design-ui/icons/close-line';
 import RiRefreshLine from 'open-design-ui/icons/refresh-line';
 import { Button } from 'open-design-ui';
+import './tela-lora-controls.css';
 
 interface TelaLoraItem {
   name: string;
@@ -144,14 +145,13 @@ function LoraRowEditor({
               filteredLoras.map((item) => {
                 const active = item.fullPath === row.path;
                 return (
-                  <Button
+                  <div
                     key={item.fullPath}
-                    type="button"
-                    variant={active ? 'secondary' : 'plain'}
-                    size="xs"
                     role="option"
+                    tabIndex={0}
                     aria-selected={active}
                     title={item.fullPath}
+                    className={`otv-tela-lora-option${active ? ' is-active' : ''}`}
                     onMouseDown={(e) => {
                       e.preventDefault();
                       setQuery(item.relativePath);
@@ -162,22 +162,22 @@ function LoraRowEditor({
                         strength: row.strength ?? 1,
                       });
                     }}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: 'var(--od-space-8)',
-                      width: '100%',
-                      textAlign: 'left',
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setQuery(item.relativePath);
+                        setDropdownOpen(false);
+                        onChange({
+                          ...row,
+                          path: item.fullPath,
+                          strength: row.strength ?? 1,
+                        });
+                      }
                     }}
                   >
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {item.relativePath}
-                    </span>
-                    <span className="otv-muted" style={{ flexShrink: 0 }}>
-                      {item.sizeMb} MB
-                    </span>
-                  </Button>
+                    <span className="otv-tela-lora-name">{item.relativePath}</span>
+                    <span className="otv-tela-lora-size">{item.sizeMb} MB</span>
+                  </div>
                 );
               })
             )}
