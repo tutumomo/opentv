@@ -121,21 +121,7 @@ function LoraRowEditor({
         {dropdownOpen && (
           <div
             role="listbox"
-            style={{
-              position: 'absolute',
-              top: '100%',
-              right: 0,
-              left: 'auto',
-              width: 'min(760px, 85vw)',
-              marginTop: 'var(--od-space-4)',
-              maxHeight: 360,
-              overflowY: 'auto',
-              zIndex: 40,
-              background: 'var(--od-raised)',
-              border: '1px solid var(--od-border)',
-              borderRadius: 'var(--od-radius-md)',
-              padding: 'var(--od-space-4)',
-            }}
+            className="otv-tela-lora-list"
           >
             {filteredLoras.length === 0 ? (
               <div className="otv-muted" style={{ fontSize: 'var(--od-text-xs)', padding: 'var(--od-space-6)' }}>
@@ -274,9 +260,9 @@ export function TelaLoraControls({
 
   return (
     <>
-      <div className="otv-form-row" style={{ alignItems: 'flex-start' }}>
-        <span className="otv-muted" style={{ fontSize: 'var(--od-text-xs)', paddingTop: 'var(--od-space-6)' }}>{t.telaLora.lora}</span>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--od-space-6)', flex: 1, minWidth: 0 }}>
+      <div className="otv-form-stack" style={{ gap: 'var(--od-space-6)', width: '100%' }}>
+        <span className="otv-muted" style={{ fontSize: 'var(--od-text-xs)' }}>{t.telaLora.lora}</span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--od-space-6)', width: '100%', minWidth: 0 }}>
           {rows.map((row, idx) => (
             <LoraRowEditor
               key={idx}

@@ -1,3 +1,15 @@
+.otv-tela-lora-list {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: var(--od-space-4);
+  max-height: 360px;
+  overflow-y: auto;
+  background: var(--od-raised);
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius-md);
+  padding: var(--od-space-4);
+}
+
 .otv-tela-lora-option {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 76px;

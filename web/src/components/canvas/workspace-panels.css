@@ -1465,7 +1465,7 @@
 }
 
 .otv-popover.otv-dock-popover.otv-dock-popover-more:not([data-odui-component]) {
-  min-width: min(560px, var(--otv-popover-max-width));
+  width: min(760px, var(--otv-popover-max-width));
   padding: var(--od-space-10);
 }
 
